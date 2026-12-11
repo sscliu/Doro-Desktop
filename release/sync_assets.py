@@ -102,7 +102,9 @@ def main():
     parser.add_argument("--repo", help="publishing GitHub OWNER/REPO (default: origin)")
     parser.add_argument("--offline", type=Path, help="directory containing doro-release.json and its ZIP packs")
     args = parser.parse_args()
-    version = json.loads((ROOT / "app/package.json").read_bytes())["version"]
+    # Client-only Lite releases do not include the legacy full-pack manifest.
+    package = json.loads((ROOT / "app/package.json").read_bytes())
+    version = package.get("assetVersion", package["version"])
     if not re.fullmatch(r"[0-9]+\.[0-9]+(?:\.[0-9]+)?", version):
         raise ValueError("Invalid checkout version")
     base = None if args.offline else release_url(args.repo, version)

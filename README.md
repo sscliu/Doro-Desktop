@@ -35,18 +35,20 @@
 
 ## 安装
 
-**按需下载版（Lite）** 可从[源码构建](CONTRIBUTING.md#按需下载版lite)。首次打开即可离线体验拉毗、机库和《Good Day Commander》。只浏览列表不会下载其他立绘或演出。菜单里的「资源管理」支持分类下载、校验、清理和仅使用本地资源。以下 v1.0 链接仍为原有离线版。
+在 [GitHub Releases](https://github.com/sscliu/Doro-Desktop/releases) 找到 **Lite 轻量版**，展开 **Assets**，只下载适合自己系统的一个文件。首次启动无需联网，内置拉毗原皮、机库和《Good Day Commander》。
 
-**macOS 13 及以上** 可在原仓库[构建离线版](CONTRIBUTING.md#构建-macos-离线版)。基础版与 Windows 共用角色、背景、配音和点唱机素材。Mac 测试包采用本地签名，尚未公证。
+| 平台 | v1.0.1 文件 | 大小 | 启动方式 |
+| --- | --- | ---: | --- |
+| Windows x64 | `Doro-Desktop-1.0.1-Windows-x64-lite.zip` | 217 MiB | 完整解压到新文件夹，双击 `Start.cmd` |
+| macOS 13+ · Apple 芯片 | `Doro-Desktop-1.0.1-macOS-arm64-lite.dmg` | 188 MiB | 打开镜像，将 Doro Desktop 拖入「应用程序」后启动 |
 
-以下下载器适用于 **Windows x64**，内含 Electron 运行环境。当前版本为 **1.0**。
+Mac 版仅做了本地签名，未经 Apple 公证，系统可能阻止打开。下载校验和首次打开的说明见[使用指南](docs/使用指南.md#安装轻量版)。
 
-| 安装内容        | 包含素材                                       | 分包下载量      |
-| ----------- | ------------------------------------------ | ----------:|
-| [基础大厅](https://github.com/sscliu/Doro-Desktop/releases/download/v1.0/Doro-Basic-Windows.zip)        | 404 项角色与时装立绘、战斗模型、背景、配音，以及 56 张专辑的 959 首曲目 | 约 10.3 GiB |
-| [基础大厅 + 动态壁纸](https://github.com/sscliu/Doro-Desktop/releases/download/v1.0/Doro-Full-Windows.zip) | 基础大厅全部内容，加上活动壁纸、爆裂演出和珍藏品                   | 约 35.3 GiB |
-1. **在线安装（Windows x64）**：前往 [Doro Desktop 1.0 下载页](https://github.com/sscliu/Doro-Desktop/releases/tag/v1.0)，选择对应版本下载器。解压下载器 ZIP 后，双击 `Install.cmd`。想先体验角色互动和点唱机，选基本版即可；动态壁纸可以之后补装。
+**浏览不消耗素材流量。** 头像、缩略图和专辑封面已内置。选用新角色、切换背景、播放演出或音乐时，程序从 GitHub 下载所需文件，校验后保存在本机。想提前备好素材，可在「资源管理」批量下载，或在点唱机下载整张专辑。
 
+**无法访问 GitHub？** 可选[百度网盘 · Windows 完整离线版](docs/使用指南.md#baidu-full)。轻量版无需旧安装器和壁纸补丁，也无需手动下载素材 ZIP。
+
+[按需下载与离线使用](docs/使用指南.md#按需下载与离线使用) · [更新客户端](docs/使用指南.md#更新客户端) · [从源码构建](CONTRIBUTING.md#构建轻量版)
 
 ## 功能
 

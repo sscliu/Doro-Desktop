@@ -11,6 +11,19 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "release"))
 import lite
 
 
+class PublishedIndexTest(unittest.TestCase):
+    def test_checkout_matches_embedded_catalog(self):
+        index = lite.load_index(lite.ROOT / "release/index")
+        self.assertEqual(index["format"], 1)
+        for key in ("catalog", "poses"):
+            self.assertEqual(index[key], lite.digest(lite.ROOT / f"app/{key}.json"))
+        catalog = json.loads((lite.ROOT / "app/catalog.json").read_bytes())
+        wanted = lite.library(catalog)
+        lite.validate_coverage(index, wanted)
+        self.assertEqual(set(index["files"]), wanted)
+        self.assertTrue(lite.starter(catalog) <= wanted)
+
+
 class LiteIndexTest(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory()

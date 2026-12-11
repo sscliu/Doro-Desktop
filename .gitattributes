@@ -1,0 +1,4 @@
+# The Lite index pins the exact bytes of both JSON files.
+app/catalog.json text eol=lf
+app/poses.json text eol=lf
+release/index/asset-index.json.gz binary

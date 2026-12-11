@@ -34,18 +34,20 @@
 
 ## Installation
 
-The [Lite build](CONTRIBUTING.md#按需下载版lite) starts offline with Rapi, the Hangar and “Good Day Commander”. Browsing uses bundled previews. Select content to download it, or use Downloads to cache entire categories, verify files and work offline. The v1.0 links below still provide the original offline editions.
+Find **Lite** on [GitHub Releases](https://github.com/sscliu/Doro-Desktop/releases), expand **Assets**, and download one file for your platform. You can start offline with Rapi in her original outfit, the Hangar, and “Good Day Commander”.
 
-On **macOS 13 or later**, [build the offline app from source](CONTRIBUTING.md#构建-macos-离线版) using Python 3.11+ and Command Line Tools. The Mac build uses the same media packs and an ad-hoc signature. It has not been notarized.
+| Platform | v1.0.1 file | Size | How to start |
+| --- | --- | ---: | --- |
+| Windows x64 | `Doro-Desktop-1.0.1-Windows-x64-lite.zip` | 217 MiB | Extract the entire ZIP into a new folder and double-click `Start.cmd`. |
+| macOS 13+ · Apple silicon | `Doro-Desktop-1.0.1-macOS-arm64-lite.dmg` | 188 MiB | Open the disk image, drag Doro Desktop to Applications, then launch it. |
 
-The **Windows x64** installers below include the Electron runtime for version **1.0**.
+The Mac app is ad-hoc signed and has not been notarized by Apple. macOS may block it. See the [installation and checksum guide (中文)](docs/使用指南.md#安装轻量版).
 
-| Edition | Included assets | Download size |
-| --- | --- | ---: |
-| [Basic](https://github.com/sscliu/Doro-Desktop/releases/download/v1.0/Doro-Basic-Windows.zip) | 404 character and costume portraits, combat models, backgrounds, voice lines, and 959 tracks across 56 albums | About 10.3 GiB |
-| [Full](https://github.com/sscliu/Doro-Desktop/releases/download/v1.0/Doro-Full-Windows.zip) | Everything in Basic, plus event wallpapers, Burst animations, and Favorite Item scenes | About 35.3 GiB |
+**Browse offline.** Portrait thumbnails, scene previews, and album covers are included. When you select a character or background, play a scene, or listen to a track, Lite fetches the files it needs from GitHub, verifies them, and caches them locally. To prepare for offline use, open **Downloads** or download an entire album in the jukebox.
 
-Download either installer ZIP above or visit the [v1.0 release page](https://github.com/sscliu/Doro-Desktop/releases/tag/v1.0). Extract the entire ZIP and double-click `Install.cmd`. It downloads the assets for your edition. If you want character interactions and the jukebox, start with Basic. You can add live wallpapers later.
+**Trouble reaching GitHub?** See the [full offline Windows edition on Baidu Netdisk](docs/使用指南.md#baidu-full). Lite needs no legacy installer, wallpaper add-on, or manual asset downloads.
+
+[Offline use (中文)](docs/使用指南.md#按需下载与离线使用) · [Updating Lite (中文)](docs/使用指南.md#更新客户端) · [Build from source (中文)](CONTRIBUTING.md#构建轻量版)
 
 ## Features
 
