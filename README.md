@@ -47,6 +47,8 @@
 | Windows x64 | `Doro-Desktop-1.0.1-Windows-x64-lite.zip` | 217 MiB | 完整解压到新文件夹，双击 `Start.cmd` |
 | macOS 13+ · Apple 芯片 | `Doro-Desktop-1.0.1-macOS-arm64-lite.dmg` | 188 MiB | 打开镜像，将 Doro Desktop 拖入「应用程序」后启动 |
 
+Windows x64 轻量版 v1.0.1 已在 Windows 11 上[通过验收](CONTRIBUTING.md#windows-v101)。
+
 > [!IMPORTANT]
 > **从 v1.0 升级？** 旧版通用下载器和「检查更新」无法安装 Lite。请先退出旧版，再按上表手动安装。Lite 单独保存大厅方案，建议先保留旧版。
 

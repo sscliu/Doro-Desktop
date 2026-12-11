@@ -47,6 +47,8 @@ Open the [latest Lite release](https://github.com/sscliu/Doro-Desktop/releases/l
 | Windows x64 | `Doro-Desktop-1.0.1-Windows-x64-lite.zip` | 217 MiB | Extract the entire ZIP into a new folder and double-click `Start.cmd`. |
 | macOS 13+ · Apple silicon | `Doro-Desktop-1.0.1-macOS-arm64-lite.dmg` | 188 MiB | Open the disk image, drag Doro Desktop to Applications, then launch it. |
 
+The v1.0.1 Lite build passed [acceptance testing on Windows 11 x64](CONTRIBUTING.md#windows-v101).
+
 > [!IMPORTANT]
 > **Upgrading from v1.0?** The old universal installer and in-app update checker cannot install Lite. Quit v1.0 and follow the steps above. Lite saves lobby layouts separately, so keep your old installation until you’ve tried the new one.
 
