@@ -4,6 +4,8 @@
 
 <h1 align="center">Doro Desktop</h1>
 
+<p align="center"><strong>简体中文</strong> · <a href="README.en.md" lang="en">English</a></p>
+
 <p align="center">《胜利女神：妮姬》非官方 Windows 桌面大厅</p>
 
 <p align="center">
