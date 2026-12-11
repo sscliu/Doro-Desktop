@@ -6,6 +6,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 import zipfile
 from pathlib import Path, PureWindowsPath
@@ -113,6 +114,8 @@ def main():
     if manifest.get("format") != 1 or manifest.get("version") != version:
         raise ValueError(f"Expected a v{version} release manifest")
     groups = set(GROUPS) if args.edition == "full" else set(GROUPS) - {"extra"}
+    if sys.platform == "darwin":
+        groups.discard("runtime")  # The shared release contains only the Windows runtime.
     packs = [p for p in manifest["packs"] if p["group"] in groups and
              (p["group"] != "extra" or p.get("component") == "walls")]
     if {p["group"] for p in packs} != groups or len({p["name"] for p in packs}) != len(packs):

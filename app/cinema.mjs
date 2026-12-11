@@ -17,6 +17,26 @@ async function loadVideo(video,sources,signal){
   }
 }
 
+// Chromium may reject muted video playback while a window is fully occluded.
+// Wait for focus to return without treating a power-saving pause as a broken file.
+async function playVisible(video,signal){
+  while(true){
+    signal.throwIfAborted();
+    if(document.hidden){
+      await new Promise((resolve,reject)=>{
+        const done=()=>{signal.removeEventListener("abort",stop);resolve()};
+        const stop=()=>{document.removeEventListener("visibilitychange",done);reject(signal.reason)};
+        document.addEventListener("visibilitychange",done,{once:true});
+        signal.addEventListener("abort",stop,{once:true});
+      });
+      continue;
+    }
+    if(video.hidden)return;
+    try{return await video.play()}
+    catch(error){if(!document.hidden || error.name!=="AbortError")throw error}
+  }
+}
+
 export async function playLobbyRecording(stage,item,signal){
   const {video:source,loop,idleAt,loopStart,loopEnd,start=0}=item.presentation;
   const video=document.createElement("video");
@@ -55,12 +75,12 @@ export async function playLobbyRecording(stage,item,signal){
     stage.enterBurstIdle();
     if(loopReady){
       standby.hidden=false;video.hidden=true;video.pause();
-      void standby.play().catch(()=>{if(!signal.aborted && !standby.hidden){loopReady=false;standby.hidden=true;video.hidden=false;repeat()}});
+      void playVisible(standby,signal).catch(()=>{if(!signal.aborted && !standby.hidden){loopReady=false;standby.hidden=true;video.hidden=false;repeat()}});
       return;
     }
     if(!loopStart){video.pause();return}
     video.currentTime=loopStart;
-    if(video.paused)void video.play().catch(()=>{});
+    if(video.paused)void playVisible(video,signal).catch(()=>{});
   }
   function frame(now,{mediaTime}){
     if(signal.aborted)return;
@@ -84,7 +104,7 @@ export async function playLobbyRecording(stage,item,signal){
     video.hidden=false;
     stage.host.dataset.phase="intro";stage.host.dataset.motion="skillcut";
     video.currentTime=start;
-    return video.play();
+    return playVisible(video,signal);
   };
   stage.interactive=false;
   stage.ready=true;stage.host.dataset.model=item.id;

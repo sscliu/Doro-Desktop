@@ -1,4 +1,4 @@
-const {app, BrowserWindow, ipcMain, protocol, net, screen, Tray, Menu} = require("electron");
+const {app, BrowserWindow, ipcMain, protocol, net, screen, Tray, Menu, nativeImage} = require("electron");
 const fs = require("node:fs");
 const fsp = fs.promises;
 const path = require("node:path");
@@ -6,12 +6,16 @@ const crypto = require("node:crypto");
 const {pathToFileURL} = require("node:url");
 const {Readable} = require("node:stream");
 const distribution=require("./updates.cjs");
+const {openAssets,mediaKey}=require("./assets.cjs");
+let assets;
 
 protocol.registerSchemesAsPrivileged([{scheme:"lobby",privileges:{standard:true,secure:true,supportFetchAPI:true,stream:true}}]);
 app.setPath("userData", path.join(app.getPath("appData"), "NikkeOutpostLobby"));
 app.setName("Doro Desktop");
 const appId="Doro.Desktop.Lobby";
-const taskbarIcon=path.join(__dirname,"doro-transparent.ico");
+const mac=process.platform==="darwin";
+const offlineBundle=mac && app.isPackaged;
+const taskbarIcon=path.join(__dirname,mac?"art/doro.png":"doro-transparent.ico");
 if(process.platform==="win32")app.setAppUserModelId(appId);
 app.commandLine.appendSwitch("autoplay-policy", "no-user-gesture-required");
 const media = distribution.state?path.join(app.getPath("userData"),"media-cache"):path.resolve(__dirname, "../media");
@@ -49,17 +53,23 @@ async function resource(request) {
   if (url.pathname === "/media") {
     const source = url.searchParams.get("url");
     if (!sources.has(source)) return new Response(null,{status:404});
-    file = cachedFile(source);
+    if(assets){
+      try{file=await assets.resolve(mediaKey(source))}
+      catch{return new Response("Asset unavailable",{status:503})}
+    }else file = cachedFile(source);
     if (!fs.existsSync(file)) {
-      if(distribution.state)return new Response("Installed asset missing",{status:404});
+      if(assets || offlineBundle || distribution.state)return new Response("Installed asset missing",{status:404});
       if (!inFlight.has(file)) inFlight.set(file,download(source,file).finally(()=>inFlight.delete(file)));
       try { await inFlight.get(file); }
       catch (err) { return new Response("素材下载失败 " + err.message,{status:502}); }
     }
   } else {
     const name = decodeURIComponent(url.pathname.slice(1)) || "index.html";
-    if (!/^(poses\.json|range-trigger\.mjs|jukebox\.mjs|portrait\.mjs|index\.html|style\.css|catalog\.json|ui\.mjs|stage\.mjs|i18n\.mjs|cinema\.mjs|art\/(?:cinema\/core-\d+|wall-native\/(?:c\d+_\d+|event-[\w-]+))\.json|vendor\/burst\/[\w-]+\.(?:js|mjs)|art\/(?:[\w-]+\/)*[\w.-]+\.(?:png|webp|jpg|ogg|wav|atlas|skel|webm|mp4)|vendor\/spine-4\.[01]\.mjs)$/.test(name)) return new Response(null,{status:404});
-    file = distribution.file("app/"+name);
+    if (!/^(poses\.json|range-trigger\.mjs|library\.mjs|jukebox\.mjs|portrait\.mjs|index\.html|style\.css|catalog\.json|ui\.mjs|stage\.mjs|i18n\.mjs|cinema\.mjs|art\/(?:cinema\/core-\d+|wall-native\/(?:c\d+_\d+|event-[\w-]+))\.json|vendor\/burst\/[\w-]+\.(?:js|mjs)|art\/(?:[\w-]+\/)*[\w.-]+\.(?:png|webp|jpg|ogg|wav|atlas|skel|webm|mp4)|vendor\/spine-4\.[01]\.mjs)$/.test(name)) return new Response(null,{status:404});
+    if(assets && name.startsWith("art/")){
+      try{file=await assets.resolve("app/"+name)}
+      catch{return new Response("Asset unavailable",{status:503})}
+    }else file = distribution.file("app/"+name);
     if(!file)return new Response(null,{status:404});
   }
   if(/\.(mp4|webm|wav|ogg|mp3)$/i.test(file)){
@@ -162,10 +172,18 @@ if (!app.requestSingleInstanceLock()) app.quit();
 else {
   app.on("second-instance",()=>{ restoreWindow(); });
   app.whenReady().then(async ()=>{
-    await fsp.mkdir(media,{recursive:true});
+    const liteFile=path.join(__dirname,"asset-index.json.gz");
+    const lite=!distribution.state && fs.existsSync(liteFile);
+    if(!lite && !offlineBundle)await fsp.mkdir(media,{recursive:true});
+    if(mac){
+      app.on("activate",restoreWindow);
+      Menu.setApplicationMenu(Menu.buildFromTemplate([
+        {role:"appMenu"},{role:"editMenu"},{role:"windowMenu"}
+      ]));
+    }
     const catalog=JSON.parse(await fsp.readFile(distribution.file("app/catalog.json"),"utf8"));
     const editionFile=path.resolve(__dirname,"../.doro-edition");
-    if(!distribution.state && fs.existsSync(editionFile)){
+    if(!lite && !offlineBundle && !distribution.state && fs.existsSync(editionFile)){
       const edition=(await fsp.readFile(editionFile,"utf8")).trim();
       if(edition==="basic")Object.assign(catalog,{edition:"characters",events:[],bursts:[]});
       else if(edition==="full")catalog.edition="full";
@@ -176,23 +194,38 @@ else {
     for(const [id,pair] of Object.entries(poses))for(const [pose,files] of Object.entries(pair)){
       for(const name of files)sources.add(poseRoot+id+"/"+pose+"/"+name);
     }
+    if(catalog.edition==="lite"){
+      if(!lite)throw Error("Missing Lite index");
+      assets=openAssets(liteFile,path.dirname(__dirname),path.join(app.getPath("userData"),"assets"),sources,
+        (url,options)=>net.fetch(url,options),progress=>{
+          if(win && !win.isDestroyed())win.webContents.send("asset-progress",progress);
+        });
+      ipcMain.handle("assets",(event,type,arg,job)=>{
+        if(event.sender!==win?.webContents)throw Error("Invalid window");
+        return assets.action(type,arg,job);
+      });
+      app.on("before-quit",()=>assets.cancel());
+    }
     protocol.handle("lobby",resource);
     const area = screen.getPrimaryDisplay().workAreaSize;
-    const prefsFile=path.join(app.getPath("userData"),"window.json");
+    const prefsFile=path.join(app.getPath("userData"),lite?"lite-window.json":"window.json");
     let saved={};
     try { saved=JSON.parse(await fsp.readFile(prefsFile,"utf8")) || {}; } catch {}
     petBounds=onScreen(saved.petBounds,[220,280]);
     win = new BrowserWindow({title:"Doro Desktop",icon:taskbarIcon,width:Math.min(1160,area.width),height:Math.min(740,area.height),minWidth:320,minHeight:340,
       ...onScreen(saved.normal,[320,340]),
       frame:false,transparent:true,backgroundColor:"#00000000",show:false,
+      ...(mac?{hasShadow:false,fullscreenable:false}:{}),
       webPreferences:{preload:path.join(__dirname,"preload.cjs"),contextIsolation:true,sandbox:true,nodeIntegration:false}});
     if(process.platform==="win32")win.setAppDetails({appId,appIconPath:taskbarIcon,appIconIndex:0,relaunchCommand:`"${process.execPath}" "${__dirname}"`+(distribution.stateFile?' "--doro-state='+distribution.stateFile+'"':""),relaunchDisplayName:"Doro Desktop"});
     win.webContents.on("media-started-playing",labelAudioSessions);
-    tray=new Tray(taskbarIcon);
+    tray=new Tray(mac?nativeImage.createFromPath(taskbarIcon).resize({width:18}):taskbarIcon);
     tray.setToolTip("Doro Desktop");
     tray.setContextMenu(Menu.buildFromTemplate([{label:"Doro Desktop",click:restoreWindow},{role:"quit"}]));
-    tray.on("click",restoreWindow);
-    win.on("minimize",event=>{event.preventDefault();win.hide()});
+    if(!mac){
+      tray.on("click",restoreWindow);
+      win.on("minimize",event=>{event.preventDefault();win.hide()});
+    }
     win.on("closed",()=>{tray?.destroy();tray=null});
     win.webContents.setWindowOpenHandler(()=>({action:"deny"}));
     win.webContents.on("will-navigate",e=>e.preventDefault());

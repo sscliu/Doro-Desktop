@@ -6,7 +6,7 @@
 
 <p align="center"><strong>简体中文</strong> · <a href="README.en.md" lang="en">English</a></p>
 
-<p align="center">《胜利女神：妮姬》非官方 Windows 桌面大厅</p>
+<p align="center">《胜利女神：妮姬》非官方 Windows / macOS 桌面大厅</p>
 
 <p align="center">
   <a href="#安装">安装</a> ·
@@ -35,7 +35,11 @@
 
 ## 安装
 
-开发与测试于 **Windows x64**，后续会更新mac版本。安装包内含 Electron 运行环境。当前版本为 **1.0**。
+**按需下载版（Lite）** 可从[源码构建](CONTRIBUTING.md#按需下载版lite)。首次打开即可离线体验拉毗、机库和《Good Day Commander》。只浏览列表不会下载其他立绘或演出。菜单里的「资源管理」支持分类下载、校验、清理和仅使用本地资源。以下 v1.0 链接仍为原有离线版。
+
+**macOS 13 及以上** 可在原仓库[构建离线版](CONTRIBUTING.md#构建-macos-离线版)。基础版与 Windows 共用角色、背景、配音和点唱机素材。Mac 测试包采用本地签名，尚未公证。
+
+以下下载器适用于 **Windows x64**，内含 Electron 运行环境。当前版本为 **1.0**。
 
 | 安装内容        | 包含素材                                       | 分包下载量      |
 | ----------- | ------------------------------------------ | ----------:|

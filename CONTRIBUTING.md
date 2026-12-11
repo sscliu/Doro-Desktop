@@ -1,6 +1,6 @@
 # 参与维护 Doro Desktop
 
-## 克隆后同步素材
+## 克隆后同步素材（Windows）
 
 在仓库根目录运行以下命令（Python 3.11 或更高版本）。脚本从 `origin` 对应的 GitHub Release 获取与当前程序版本匹配的素材和 Windows 运行环境。默认基本版约 10.3 GiB，含动态壁纸的完整版约 35.3 GiB，运行期间请关闭大厅。
 
@@ -31,6 +31,51 @@ python release/catalog_entry.py merge song.json
 
 `app/stage.mjs` 负责 Spine 与相机，`portrait.mjs` 处理脸部几何与战斗模型路径，`cinema.mjs` 管理壁纸播放，`jukebox.mjs` 负责歌曲衔接与播放顺序。`range-trigger.mjs` 管理射靶的按压、蓄力、连发与取消。菜单与方案仍在 `ui.mjs`。Windows 托盘、音频会话和媒体协议在 `main.cjs`。音量合成器辅助程序的源码为 `release/AudioSession.cs`，可用 Windows .NET Framework 的 csc 编译为 `app/AudioSession.exe`。
 
+
+## 按需下载版（Lite）
+
+Windows 和 macOS 共用同一份索引。构建需要 Python 3.11+。轻量客户端内置拉毗原皮和大厅配音、机库、Good Day Commander、操作反馈、全部头像、缩略图和专辑封面。首次选中其他角色时获取立绘和当前语种配音，切换姿势再取相应素材。背景和演出在应用时下载，曲目在播放时下载。整张专辑也可以手动下载。
+
+### 首次建立索引
+
+在仓库外准备同一版本的完整发行目录，包含 `doro-release.json` 和清单中所有 actor、battle、music、walls ZIP。Windows 打包还需要 `runtime.zip`。以 v1.0 为例：
+
+```sh
+python3.12 release/lite.py --release ../Doro-release --repo sscliu/Doro-Desktop --output ../v1.0-index
+python3.12 release/build_macos.py --lite ../v1.0-index --output ../Mac-Lite --dmg
+python3.12 release/build_windows_lite.py --lite ../v1.0-index --release ../Doro-release --output ../Windows-Lite.zip
+```
+
+保留输出的 `asset-index.json.gz` 和 `starter/` 供下次更新使用。索引和首发素材已经嵌入客户端，无需额外的在线索引服务。初次建索引检查 ZIP 整包哈希、读取本地文件头和内容，并为每个文件记录版本标签、ZIP 名、字节偏移、长度和 SHA-256。只支持未加密的 ZIP_STORED 媒体。应用仅接受匹配范围的 HTTP 206 响应，逐文件校验后才写入缓存。网络代理必须支持 Range。
+
+### 更新游戏内容
+
+1. 保持旧版标签和附件可访问。更新目录与素材，保留角色、时装、曲目 ID。新文件和修改后的文件放在源码对应的 `app/art/` 或 `media/`。未准备在本地的旧文件会继续引用旧版。替换同路径文件时，先确认本地确为希望发布的版本。
+2. 选用新的版本标签，运行下列命令。每次更新使用最新一次输出作为 `--previous`。
+
+```sh
+python3.12 release/lite.py --previous ../v1.0-index --tag v1.1 --repo sscliu/Doro-Desktop --output ../v1.1-index
+```
+
+3. 构建器按内容哈希复用旧文件。新内容按角色时装、专辑、背景、活动和共用素材分别生成 ZIP，超过约 1,500 MiB 自动拆分。共享素材只分配一次。角色包里即使同时有配音和演出，选取立绘也只传输被选中的文件。无素材变动时没有新增 ZIP。添加或移除条目可能改变后续偏移，切勿在旧标签下覆盖 ZIP。
+4. 将版本号与正式发布计划对齐，用新索引目录重新构建两个客户端。将**本次新生成的 ZIP** 和客户端放在指定标签的 GitHub Release 下。新客户端内置累计索引，缓存按内容哈希跨版本复用。旧客户端继续使用各自内置目录，不会自动发现新内容。若要让旧 Windows 安装器继续更新，应另保留其完整清单及兼容的分包。
+5. 发行前运行 `node --test tests/assets.test.cjs`（Node 22+），再用空白配置验证首次启动、断网、切换角色、点唱机和视频。Mac 使用本地签名，发布前需另行签名、公证并核实素材许可。
+
+## 构建 macOS 离线版
+
+需要 macOS 13 或以上、Command Line Tools、Python 3.11+ 和 Git。下例使用 Python 3.12，在仓库根目录执行。基础版需要为源码素材和应用各留约 11 GiB 空间。首次构建还需联网下载 Electron。
+
+```sh
+python3.12 release/sync_assets.py --edition basic
+python3.12 release/build_macos.py --output ../Doro-macOS
+open "../Doro-macOS/Doro Desktop.app"
+```
+
+同步脚本在 Mac 上跳过 Windows 运行环境，复用同版本的角色、战斗和音乐分包。已有分包可加 `--offline "/分包目录"`。构建脚本会按目录检查素材，验证 Electron 压缩包的 SHA-256，打包后进行本地签名和验证。默认使用本机架构，也可传入 `--arch arm64` 或 `--arch x64`。完整版需在同步和构建两条命令中都指定 `--edition full`。输出位置应在仓库外，构建器不会覆盖已有应用。
+
+如需分卷，在构建命令后加 `--dmg`，并为基础版镜像及临时文件另留约 25 GiB。将同一版本的 `.dmg`、全部 `.dmgpart` 和 `SHA256SUMS.txt` 放在同一目录，在该目录执行 `shasum -a 256 -c SHA256SUMS.txt`。校验通过后双击第一份 `.dmg`，将应用拖入 Applications。构建脚本仅用于本地签名。公开分发前应使用 Developer ID 签名并公证，同时确认第三方素材的分发许可。
+
+验收时断开网络，确认角色和背景出现，点击角色检查字幕与配音。切换大厅、播放和暂停音乐，进入桌宠后退出并重启，检查是否恢复原方案与窗口位置。Mac 离线版不调用 Windows 安装器，更新时退出并替换应用即可，存档位于 `~/Library/Application Support/NikkeOutpostLobby`。
 
 ## 构建 Windows 发行包
 

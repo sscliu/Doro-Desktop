@@ -1,7 +1,8 @@
 import {mediaUrl} from "./stage.mjs";
 
 export class Jukebox {
-  constructor(tracks, slot, save, update, failed) {
+  constructor(tracks, slot, save, update, failed, prepare) {
+    this.prepare=prepare;this.request=0;
     this.tracks=new Map(tracks.map(track=>[track.id,track]));
     this.slot=slot;this.save=save;this.update=update;this.failed=failed;
     this.audio=new Audio();
@@ -16,12 +17,21 @@ export class Jukebox {
   }
   pool(s=this.slot()){return s.musicMode==="allRandom"?Array.from(this.tracks.keys()):s.playlist}
   pick(ids){return ids[Math.floor(Math.random()*ids.length)]??null}
-  sync(force=false){
+  async sync(force=false){
+    const request=++this.request;
     const s=this.slot();this.normalize(s);
     if(this.lastSlot!==s || this.mode!==s.musicMode){this.remaining=[];this.history=[]}
     this.lastSlot=s;this.mode=s.musicMode;
     const track=this.tracks.get(s.music);
     if(!force && this.current===track){this.update();return}
+    if(track && this.prepare){
+      const ready=await this.prepare(track);
+      if(request!==this.request || this.slot()!==s)return;
+      if(!ready){
+        if(this.current && this.pool(s).includes(this.current.id))s.music=this.current.id;
+        this.save();this.update();return;
+      }
+    }
     const token=++this.token;
     this.current=track;this.audio.onended=null;this.audio.pause();
     this.audio.removeAttribute("src");this.audio.load();

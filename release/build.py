@@ -28,6 +28,14 @@ def asset_paths(value):
         elif value.startswith("https://"):
             yield "media/" + hashlib.sha256(value.encode()).hexdigest() + Path(urlsplit(value).path).suffix.lower()
 
+def edition_catalog(full, edition):
+    catalog={**full,"edition":edition}
+    if edition not in ("walls","full"):catalog.update(events=[],bursts=[])
+    return catalog
+
+def common_assets(catalog):
+    return set(asset_paths({**catalog,"music":[],"albums":{}})) | {"app/art/doro.png","app/art/tap.wav",*(f"app/art/click/tap-{i}.png" for i in range(3))}
+
 def content_bytes(obj):
     return json.dumps(obj, ensure_ascii=False, separators=(",", ":")).encode()
 
@@ -61,10 +69,8 @@ def build(output, repo):
     catalogs={}
     # Keep historical edition IDs for earlier installers, updaters and saved lobbies.
     for edition in ("characters","music","walls","full"):
-        catalog={**full,"edition":edition}
-        if edition not in ("walls","full"):catalog.update(events=[],bursts=[])
-        catalogs[edition]=catalog
-    common=set(asset_paths({**catalogs["characters"],"music":[],"albums":{}})) | {"app/art/doro.png","app/art/tap.wav",*(f"app/art/click/tap-{i}.png" for i in range(3))}
+        catalogs[edition]=edition_catalog(full,edition)
+    common=common_assets(catalogs["characters"])
     music=set(asset_paths([full["music"],full["albums"]]))-common
     walls=set(asset_paths([full["events"],full["bursts"]]))-common
     overlap=music & walls

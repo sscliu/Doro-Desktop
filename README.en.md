@@ -6,7 +6,7 @@
 
 <p align="center"><a href="README.md" lang="zh-CN">简体中文</a> · <strong>English</strong></p>
 
-<p align="center">An unofficial Windows desktop lobby for <em>GODDESS OF VICTORY: NIKKE</em></p>
+<p align="center">An unofficial Windows and macOS desktop lobby for <em>GODDESS OF VICTORY: NIKKE</em></p>
 
 <p align="center">
   <a href="#installation">Installation</a> ·
@@ -34,7 +34,11 @@
 
 ## Installation
 
-Version **1.0** was developed and tested on **64-bit Windows**. The installer includes the Electron runtime. A macOS version is planned.
+The [Lite build](CONTRIBUTING.md#按需下载版lite) starts offline with Rapi, the Hangar and “Good Day Commander”. Browsing uses bundled previews. Select content to download it, or use Downloads to cache entire categories, verify files and work offline. The v1.0 links below still provide the original offline editions.
+
+On **macOS 13 or later**, [build the offline app from source](CONTRIBUTING.md#构建-macos-离线版) using Python 3.11+ and Command Line Tools. The Mac build uses the same media packs and an ad-hoc signature. It has not been notarized.
+
+The **Windows x64** installers below include the Electron runtime for version **1.0**.
 
 | Edition | Included assets | Download size |
 | --- | --- | ---: |

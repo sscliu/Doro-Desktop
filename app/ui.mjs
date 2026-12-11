@@ -7,22 +7,24 @@ import {battleRig,expressionLabel} from "./portrait.mjs";
 const poses=await (await fetch("/poses.json")).json();
 const $=id=>document.getElementById(id);
 const catalog=await (await fetch("/catalog.json")).json();
+const lite=catalog.edition==="lite";
 const items={...catalog,favorites:catalog.events.filter(e=>e.favorite),events:catalog.events.filter(e=>!e.favorite)};
 const wallTypes=["events","bursts","favorites"].filter(k=>items[k].length);
 const id=i=>i.id ?? i.name;
 const lookup=(kind,value)=>items[kind]?.find(i=>value!=null && String(id(i))===String(value));
 const readStore=key=>{try{return JSON.parse(localStorage.getItem(key)) || {}}catch{return {}}};
-const storageKey=({characters:"doroCharacters",music:"doroMusic",walls:"doroWalls"})[catalog.edition] || "doroDesktop";
+const storageKey=({lite:"doroLite",characters:"doroCharacters",music:"doroMusic",walls:"doroWalls"})[catalog.edition] || "doroDesktop";
 const old=readStore("outpost"), saved=localStorage.getItem(storageKey)?readStore(storageKey):
   (catalog.edition==="full"?readStore("doroCharacters"):{});
 const prefs={lang:"zh",dub:"ja",pin:false,interval:60,musicVol:28,voiceVol:75,fxVol:55,fill:false,masterMute:false,musicMute:false,deckFold:false};
 for(const key of Object.keys(prefs)) prefs[key]=saved.settings?.[key] ?? old[key] ?? prefs[key];
 if(!(prefs.lang in languages))prefs.lang="zh";
 if(!(prefs.dub in languages))prefs.dub="ja";
-const first={kind:old.kind || "characters",characters:old.characters || "char_201001",backgrounds:old.backgrounds || id(items.backgrounds[0]),music:old.music ?? null,events:old.events || items.events[0]?.id,bursts:old.bursts || items.bursts[0]?.id};
+const first=lite?{kind:"characters",characters:"char_201001",backgrounds:"lobby-1001",music:2}:{kind:old.kind || "characters",characters:old.characters || "char_201001",backgrounds:old.backgrounds || id(items.backgrounds[0]),music:old.music ?? null,events:old.events || items.events[0]?.id,bursts:old.bursts || items.bursts[0]?.id};
 if(first.kind==="events" && lookup("favorites",first.events)){first.kind="favorites";first.favorites=first.events;}
 function starterSlots(){
   const result=[first];
+  if(lite)return result;
   const anchor=items.characters.find(c=>c.code==="c355_00"),glass=lookup("bursts","c511_01_skillcut");
   const hangar=lookup("backgrounds","lobby-1001");
   if(anchor && hangar && (first.kind!=="characters" || first.characters!==anchor.id || first.backgrounds!==id(hangar)))
@@ -59,10 +61,22 @@ const selected=(key)=>lookup(key,slot()[key]);
 const slotTitle=s=>s.title || name(lookup(s.kind,s[s.kind]));
 const thumb=(i,kind)=>kind==="characters"?i.icon:kind==="backgrounds"?i.thumb || i.url:i.thumb || i.icon;
 const stage=new Stage($("stage")),voice=new Audio();
-const jukebox=new Jukebox(items.music,slot,save,updateDeck,()=>notice(t("failed")));
+const library=lite?await (await import("./library.mjs")).createLibrary({catalog,poses,items,prefs,slots,t,notice}):null;
+const jukebox=new Jukebox(items.music,slot,save,updateDeck,()=>notice(t("failed")),
+  library?async track=>{
+    const ready=await library.get("music",track,track.name);
+    if(ready && pane==="music"){
+      const row=list.querySelector(`[data-track="${track.id}"]`);
+      row?.classList.remove("remote");
+      row?.removeAttribute("title");
+      if(album===track.album)updateAlbumDownload();
+    }
+    return ready;
+  }:null);
 slots.forEach(s=>jukebox.normalize(s));
 let generation=0, bgRequest=0, speechToken=0, lastLine, idleTimer, fadeTimer, hideTimer, statusTimer, pet=false;
 let crouch=false,creating=false,panMode=false;
+let selection=0;
 let pane="", album="", query="",corp="",rarity="", confirmDelete=false;
 let group="lobby";
 let effectTimers=[],playingFx=new Set(), audioContext,clickBuffer;
@@ -295,8 +309,9 @@ function selectBox(title,value,options,change){
   for(const [v,label] of options){const o=element("option","",label);o.value=v;e.append(o)}
   e.value=value;e.onchange=()=>change(e.value);return e;
 }
-function closePanel(){creating=false;pane="";$("panel").hidden=true;confirmDelete=false}
+function closePanel(){selection++;creating=false;pane="";$("panel").hidden=true;confirmDelete=false}
 function open(key,extra={}){
+  selection++;
   closeDeckQueue();cancelTrigger();closeFaces();pane=key;
   if(key==="backgrounds")group=selected("backgrounds")?.group || (catalog.backgrounds.some(b=>b.group==="lobby")?"lobby":"extra");
   query="";album=extra.album || "";corp="";rarity="";confirmDelete=false;
@@ -323,7 +338,7 @@ function render(){
   list.replaceChildren();list.className="";list.scrollTop=0;tools.replaceChildren();actions.replaceChildren();actions.hidden=true;
   if(pane==="home"){
     list.append(menuButton("slots",()=>open("slots"),thumb(current(),displayKind())));
-    for(const key of ["characters","backgrounds","walls","music","options"]){
+    for(const key of ["characters","backgrounds","walls","music",...(lite?["resources"]:[]),"options"]){
       const row=menuButton(key,()=>open(key));
       row.disabled=(key==="walls" && !wallTypes.length) || (key==="music" && !items.music.length);
       if(row.disabled)row.title=t("missingPack");
@@ -332,13 +347,19 @@ function render(){
     actions.hidden=false;
     for(const key of ["lang","dub"]){
       const row=element("label","language-choice",t(key));
-      const control=selectBox(t(key),prefs[key],Object.entries(languages),value=>{
+      const control=selectBox(t(key),prefs[key],Object.entries(languages),async value=>{
+        if(library && key==="dub"){
+          const token=++selection;
+          const ok=await library.get(displayKind(),current(),name(current()),value);
+          if(token!==selection || !ok){control.value=prefs[key];return}
+        }
         prefs[key]=value;cancelVoice();save();chrome();render();
         document.getElementById("opt-"+key)?.focus();
       });
       control.id="opt-"+key;row.append(control);actions.append(row);
     }
-  }else if(pane==="create"){
+  }else if(pane==="resources"){library.panel(list)}
+  else if(pane==="create"){
     for(const k of ["characters",...wallTypes])list.append(menuButton(k,()=>open(k),thumb(items[k][0],k)));
   }else if(pane==="slots"){renderSlots()}
   else if(pane==="queue"){renderQueue()}
@@ -392,7 +413,9 @@ function renderCards(){
   const rows=items[pane].filter(i=>matches(i) && (pane!=="backgrounds" || !!query || (i.group || "extra")===group) && (!corp || corp===i.corp) && (!rarity || rarity===i.rarity));
   for(const i of rows){
     const key=pane,selectedNow=slot()[key]===id(i) && (key==="backgrounds" || slot().kind===key);
-    const b=card(name(i),thumb(i,key),()=>{
+    const b=card(name(i),thumb(i,key),async()=>{
+      const token=++selection;
+      if(library && (!await library.get(key,i,name(i)) || token!==selection))return;
       if(creating){
         const created={kind:key,[key]:id(i),backgrounds:slot().backgrounds,view:defaultView(),music:null,playlist:[],musicMode:"order"};
         slots.splice(index+1,0,created);index++;creating=false;
@@ -404,6 +427,7 @@ function renderCards(){
       if(key==="favorites"){const actor=speakers.get(i.id.replace(/^favorite_/,""));if(actor)slot().characters=actor.id}
       closePanel();refresh();
     },selectedNow);
+    library?.mark(b,key,i);
     if(key==="bursts" && i.recordingPending){
       b.disabled=!i.presentation;
       const label=t(i.presentation?"legacyRecording":"recordingPending");
@@ -414,6 +438,13 @@ function renderCards(){
     grid.append(b);
   }
   if(!rows.length)list.append(element("p","hint",t("empty")));
+}
+function updateAlbumDownload(){
+  const download=tools.querySelector(".album-download");
+  if(!download || download.disabled)return;
+  const bytes=library.albumSize(items.music.filter(i=>i.album===album));
+  download.textContent=bytes?t("downloadAlbum")+" · "+library.format(bytes):t("ready");
+  download.disabled=!bytes;
 }
 function renderMusic(){
   const s=slot();
@@ -444,13 +475,21 @@ function renderMusic(){
     }
   }else{
     if(album)tools.append(button(t("albumAdd"),()=>edit(v=>{v.playlist=[...new Set([...v.playlist,...items.music.filter(i=>i.album===album).map(i=>i.id)])]}),"chip"));
+    if(album && library){
+      const tracks=items.music.filter(i=>i.album===album);
+      const download=button("",async()=>{
+        download.disabled=true;await library.album(tracks);
+        if(download.isConnected)render();
+      },"chip album-download");
+      tools.append(download);updateAlbumDownload();
+    }
     for(const i of rows){
       const row=element("div","song-row"),toggle=element("input");toggle.type="checkbox";toggle.checked=s.playlist.includes(i.id);
       toggle.setAttribute("aria-label",t("queue")+" · "+i.name);
       toggle.onchange=()=>edit(v=>{v.playlist=toggle.checked?[...new Set([...v.playlist,i.id])]:v.playlist.filter(id=>id!==i.id)});
       const play=button("",()=>edit(v=>{if(!v.playlist.includes(i.id))v.playlist.push(i.id);v.music=i.id}),"track "+(i.id===s.music?"on":""));
       play.dataset.track=i.id;play.append(element("span","",i.name),element("small","",i.artist+" · "+i.album));
-      row.append(toggle,play);list.append(row);
+      library?.mark(play,"music",i);row.append(toggle,play);list.append(row);
     }
   }
   if(!rows.length)list.append(element("p","hint",t("empty")));
@@ -482,6 +521,7 @@ function settings(){
   }
   option("interval",[[30,"30 s"],[60,"60 s"],[180,"180 s"],[0,t("off")]]);
   for(const k of ["masterMute","voiceVol",...(items.music.length?["musicVol"]:[]),"fxVol",...(wallTypes.length?["fill"]:[]),"pin"])option(k);
+  if(lite || !window.desktop.supportsInstaller)return;
   const check=button(t("checkUpdate"),async()=>{
     check.disabled=true;report.textContent=t("checking");
     try{
@@ -543,7 +583,11 @@ window.addEventListener("resize",closeFaces);
 document.addEventListener("pointerdown",e=>{
   if(!$("faces").hidden && !e.target.closest("#faces") && e.target!==surface && !surface.contains(e.target))closeFaces();
 });
-$("poseToggle").onclick=()=>{crouch=!crouch;show()};
+$("poseToggle").onclick=async()=>{
+  const token=++selection;
+  if(!crouch && library && (!await library.get("battle",current(),t("battle")) || token!==selection))return;
+  crouch=!crouch;show();
+};
 const meter=$("chargeMeter"),surface=$("stage");
 let onTarget=false,chargeFull=false,gestureSoundId=0,chargeSource=null;
 const fireProfile=()=>catalog.firingProfiles?.[current()?.code?.split("_")[0]] || {mode:"auto",rpm:600};

@@ -3,7 +3,7 @@ const path=require("node:path");
 const {spawn}=require("node:child_process");
 const version=require("./package.json").version;
 const read=file=>JSON.parse(fs.readFileSync(file,"utf8"));
-const stateArg=process.argv.find(v=>v.startsWith("--doro-state="));
+const stateArg=process.platform==="win32" && process.argv.find(v=>v.startsWith("--doro-state="));
 const stateFile=stateArg && path.resolve(stateArg.slice("--doro-state=".length));
 const root=stateFile && path.dirname(path.dirname(stateFile));
 const state=stateFile && read(stateFile);

@@ -84,3 +84,18 @@ body.wall-fill .recorded-cut{object-fit:cover}
 
 #stage.pan-mode,#stage.pan-mode canvas{cursor:grab}
 #stage.pan-mode:active,#stage.pan-mode:active canvas{cursor:grabbing}
+
+/* On-demand assets */
+.card.remote:before{content:"☁";font:15px/18px system-ui;color:#fff;background:#1f425fd9;border-radius:5px;text-align:center;min-width:21px;padding:0 1px;position:absolute;top:3px;left:3px;z-index:1}
+/* Keep the cloud inside the title so it never consumes a column of the track grid. */
+.song-row .track.remote span::before{content:"☁\FE0E";display:inline-block;width:16px;margin-right:5px;text-align:center;color:#527691;font:16px/1 "Segoe UI Symbol",system-ui,sans-serif;vertical-align:-1px}
+.transfer{position:fixed;z-index:8;top:41px;left:50%;transform:translateX(-50%);width:min(360px,92vw);display:grid;grid-template-columns:1fr auto auto;gap:4px 10px;align-items:center;padding:9px 12px;color:white;background:#142b40f5;border:1px solid #ffffff38;border-radius:10px;box-shadow:0 6px 22px #04152638;font-size:13px}
+.transfer strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.transfer span{font-size:11px;color:#bce7ff;font-variant-numeric:tabular-nums}
+.transfer button{font:18px/1 system-ui;padding:1px 5px;background:transparent;color:#fff;border:0}
+.transfer progress{grid-column:1/-1;width:100%;height:5px;accent-color:#30bbf8}
+.cache-head,.cache-row{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.cache-head{padding:10px 12px;background:#dff2fd;color:#155279;border-radius:6px}.cache-head strong{font-size:18px}
+.cache-row{padding:7px 3px;border-bottom:1px solid #dce1e6;font-size:13px}.cache-row small{margin-left:8px;color:#657b89}
+.cache-row button{font-size:12px;padding:5px 8px;white-space:nowrap}
+#panel[data-page=resources] .actions button{flex:auto;text-align:center;font-size:12px}
+#panel[data-page=resources] .chip:not(:disabled):hover,#panel[data-page=resources] .action:hover{border-color:var(--blue);color:#006da8}
