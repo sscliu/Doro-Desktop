@@ -40,7 +40,7 @@
 
 ## 安装
 
-打开[最新 Lite 版](https://github.com/sscliu/Doro-Desktop/releases/latest)，展开 **Assets**，只下载适合自己系统的一个文件。首次启动无需联网，内置拉毗原皮、机库和《Good Day Commander》。
+打开[最新 Lite 版](https://github.com/sscliu/Doro-Desktop/releases/latest)，展开 **Assets**，下载win/mac 对应版本的启动器。启动器内置SR拉毗、机库背景和《Good Day Commander》。
 
 | 平台 | v1.0.1 文件 | 大小 | 启动方式 |
 | --- | --- | ---: | --- |
