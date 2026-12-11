@@ -551,6 +551,9 @@ let triggerPointer=null,gesture=null,skipTap=false;
 let combatEpoch=0,combatGain,loopSource;
 let autoVoice=null,autoSequence=0;
 const combatBuffers=new Map(),combatSources=new Set(),reloadTimers=new Set();
+// This recording is already at sustained speed. Play its companion single
+// shot at the trigger's cadence until the interval is about 75 ms.
+const loopEntryRpm=new Map([["/art/weapon/c016_fire_loop.wav",800]]);
 function battleSounds(actor=current()){
   const code=actor.code;
   return {...catalog.combatSounds?.[code.split("_")[0]],...catalog.combatSounds?.[code]};
@@ -586,14 +589,16 @@ function stopHeldSounds(){
 async function playCombatSound(url,kind="oneShot"){
   if(!url || !combatGain || !prefs.fxVol || prefs.masterMute)return;
   const epoch=combatEpoch,held=gestureSoundId,loop=kind==="loop";
+  if(loop && loopSource)return;
   const sequence=kind==="autoShot"?++autoSequence:0;
   const buffer=await bufferFor(url);
   if(!buffer || epoch!==combatEpoch || (kind!=="oneShot" && held!==gestureSoundId) ||
      (sequence && sequence!==autoSequence) || (loop && loopSource))return;
+  if(loop)autoSequence++; // A late-decoding spin-up shot must not start over the loop.
   const source=audioContext.createBufferSource();
   source.buffer=buffer;source.loop=loop;
   let envelope;
-  if(kind==="autoShot"){
+  if(kind==="autoShot" || (loop && autoVoice)){
     // Recorded gunshots often outlast the firing interval. Crossfade the
     // previous automatic round, leaving the last round to decay on release.
     const now=audioContext.currentTime,end=now+.005;
@@ -608,7 +613,7 @@ async function playCombatSound(url,kind="oneShot"){
       envelope.gain.linearRampToValueAtTime(1,end);
     }
     source.connect(envelope);envelope.connect(combatGain);
-    autoVoice={source,envelope};
+    autoVoice=loop?null:{source,envelope};
   }else source.connect(combatGain);
   combatSources.add(source);if(loop)loopSource=source;
   if(kind==="charge")chargeSource=source;
@@ -639,10 +644,11 @@ const trigger=new RangeTrigger({
     audioContext?.resume().catch(()=>{});stage.aim?.(fireProfile().mode!=="auto");
     if(fireProfile().mode!=="auto" && onTarget)playCombatSound((battleSounds().charge || catalog.chargeSounds?.charge)?.[0],"charge");
   },
-  fire:()=>{
+  fire:(_power,rpm)=>{
     stage.fire?.();
     const sounds=battleSounds();
-    if(sounds.loop?.length)playCombatSound(sounds.loop[0],"loop");
+    const loop=sounds.loop?.[0];
+    if(loop && (!sounds.fire?.length || !loopEntryRpm.has(loop) || rpm>=loopEntryRpm.get(loop)))playCombatSound(loop,"loop");
     else if(sounds.fire?.length)playCombatSound(sounds.fire[trigger.rounds%sounds.fire.length],trigger.profile.mode==="release"?"oneShot":"autoShot");
     if(sounds.impact?.length)playCombatSound(sounds.impact[trigger.rounds%sounds.impact.length]);
   },

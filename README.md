@@ -35,12 +35,12 @@
 
 ## 安装
 
-开发与测试于 **Windows x64**，后续会更新mac版本。安装包内含 Electron 运行环境。当前版本为 **1.0**，公开下载地址将在仓库发布后提供。
+开发与测试于 **Windows x64**，后续会更新mac版本。安装包内含 Electron 运行环境。当前版本为 **1.0**。
 
 | 安装内容        | 包含素材                                       | 分包下载量      |
 | ----------- | ------------------------------------------ | ----------:|
-| 基础大厅        | 404 项角色与时装立绘、战斗模型、背景、配音，以及 56 张专辑的 959 首曲目 | 约 10.3 GiB |
-| 基础大厅 + 动态壁纸 | 基础大厅全部内容，加上活动壁纸、爆裂演出和珍藏品                   | 约 35.2 GiB |
+| [基础大厅](https://github.com/sscliu/Doro-Desktop/releases/download/v1.0/Doro-Basic-Windows.zip)        | 404 项角色与时装立绘、战斗模型、背景、配音，以及 56 张专辑的 959 首曲目 | 约 10.3 GiB |
+| [基础大厅 + 动态壁纸](https://github.com/sscliu/Doro-Desktop/releases/download/v1.0/Doro-Full-Windows.zip) | 基础大厅全部内容，加上活动壁纸、爆裂演出和珍藏品                   | 约 35.3 GiB |
 1. **在线安装（Windows x64）**：前往 [Doro Desktop 1.0 下载页](https://github.com/sscliu/Doro-Desktop/releases/tag/v1.0)，选择对应版本下载器。解压下载器 ZIP 后，双击 `Install.cmd`。想先体验角色互动和点唱机，选基本版即可；动态壁纸可以之后补装。
 
 

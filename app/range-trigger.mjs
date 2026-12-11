@@ -14,8 +14,8 @@ export class RangeTrigger {
       const progress=profile.chargeMs?Math.min(1,Math.max(0,now-this.started)/profile.chargeMs):0;
       this.meter(profile.mode,progress);
       if(profile.mode!=="release" && this.canFire() && now>=this.next){
-        this.fire(1);this.rounds++;
-        const rpm=Math.min(profile.maxRpm || profile.rpm,profile.rpm+(this.rounds-1)*(profile.ramp || 0));
+        const rpm=Math.min(profile.maxRpm || profile.rpm,profile.rpm+this.rounds*(profile.ramp || 0));
+        this.fire(1,rpm);this.rounds++;
         const interval=60000/rpm;
         this.next+=interval;
         if(this.next<now)this.next=now+interval;
