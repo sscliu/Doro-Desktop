@@ -17,18 +17,18 @@
 
 ## 实机演示
 
-| 互动立绘 | 转盘时装爆裂演出 | 活动动态壁纸 |
+| 立绘互动 | 技能演出 | 动态壁纸 |
 | :---: | :---: | :---: |
 | [![桃乐丝的立绘与表情选择面板](docs/demo/portrait.png)](docs/demo/portrait.png) | [![小红帽的爆裂待机画面、台词气泡与重播按钮](docs/demo/burst.png)](docs/demo/burst.png) | [![诺伊尔和布兰的双人活动壁纸](docs/demo/event-wallpaper.png)](docs/demo/event-wallpaper.png) |
-| 点击角色的脸，挑一个表情 | 播放爆裂演出，结束后进入动态待机 | 把活动场景设为大厅背景 |
+| 自由更换角色表情 | 播放你喜欢的爆裂动画&BGM | 以及动态壁纸！ |
 
-[▶ 完整有声演示（MP4 · 1 分 42 秒）](docs/demo/lobby-demo.mp4?raw=true) · 拖动立绘调整取景、蹲姿射击、切换配音语言和界面语言。
+
 
 <details>
-<summary>在本页预览操作片段（8 秒，无声）</summary>
+<summary>操作示例（8 秒，无声）</summary>
 
 ![实录节选：调整立绘、蹲姿射击和菜单切换](docs/demo/interaction-preview.webp)
-
+[▶ 完整演示](docs/demo/lobby-demo.mp4?raw=true) 
 </details>
 
 ## 安装
