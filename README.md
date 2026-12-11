@@ -15,6 +15,22 @@
 
 **把你喜欢的装饰大厅（与BGM）放到桌面！**
 
+## 实机演示
+
+| 互动立绘 | 转盘时装爆裂演出 | 活动动态壁纸 |
+| :---: | :---: | :---: |
+| [![桃乐丝的立绘与表情选择面板](docs/demo/portrait.png)](docs/demo/portrait.png) | [![小红帽的爆裂待机画面、台词气泡与重播按钮](docs/demo/burst.png)](docs/demo/burst.png) | [![诺伊尔和布兰的双人活动壁纸](docs/demo/event-wallpaper.png)](docs/demo/event-wallpaper.png) |
+| 点击角色的脸，挑一个表情 | 播放爆裂演出，结束后进入动态待机 | 把活动场景设为大厅背景 |
+
+[▶ 完整有声演示（MP4 · 1 分 42 秒）](docs/demo/lobby-demo.mp4?raw=true) · 拖动立绘调整取景、蹲姿射击、切换配音语言和界面语言。
+
+<details>
+<summary>在本页预览操作片段（8 秒，无声）</summary>
+
+![实录节选：调整立绘、蹲姿射击和菜单切换](docs/demo/interaction-preview.webp)
+
+</details>
+
 ## 安装
 
 开发与测试与 **Windows x64**，后续会更新mac版本。安装包内含 Electron 运行环境。当前版本为 **1.0**，公开下载地址将在仓库发布后提供。
