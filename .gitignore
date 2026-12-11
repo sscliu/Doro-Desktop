@@ -1,0 +1,6 @@
+runtime/
+media/
+__pycache__/
+app/art/*
+!app/art/doro.png
+/.doro-edition

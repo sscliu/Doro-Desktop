@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; object-src 'none'; base-uri 'none'">
+<title>Doro Desktop</title><link rel="icon" href="/art/doro.png"><link rel="stylesheet" href="style.css"></head>
+<body class="fx"><div id="backdrop"></div><main id="stage" class="cursor" role="button" tabindex="0"></main>
+<header><span class="drag"></span><button id="pet"></button><button id="min">−</button><button id="max">□</button><button id="exit">×</button></header>
+<div id="framing" hidden><output id="zoomLevel" for="actorZoom">100%</output><input id="actorZoom" type="range" min="50" max="400" value="100" step="1" aria-orientation="vertical"><button id="resetView" type="button">⟲</button><button id="poseToggle" type="button">⇄</button><button id="panToggle" type="button" aria-pressed="false" hidden>✥</button></div>
+<output id="chargeMeter" aria-hidden="true" hidden></output><div id="faces" hidden></div>
+<section id="deck" hidden><button id="disc"><img alt=""></button><div class="deck-controls"><div class="deck-title"><strong id="trackTitle"></strong><button id="songQueue" aria-expanded="false" aria-controls="deckQueue">☷</button></div><div><button id="songPrev">◀</button><button id="songPlay">Ⅱ</button><button id="songNext">▶</button><button id="songMix">⤨</button><button id="songMute">♫</button><input id="deckVolume" type="range" min="0" max="100"></div></div><section id="deckQueue" hidden><strong></strong><div id="deckTracks"></div></section></section>
+<button class="nav" id="prev">‹</button><button class="nav" id="next">›</button>
+<section id="caption" role="status" hidden><strong></strong><div></div></section>
+<div class="dock"><button id="replay" hidden>↻</button><button id="menu"><span aria-hidden="true" class="menu-lines"></span></button></div>
+<aside id="panel" hidden><div class="panel-top"><button id="back">‹</button><h1 id="heading"></h1><button id="dismiss">×</button></div><div id="tools"></div><input id="search" type="search" hidden><div id="content"></div><footer id="actions" hidden></footer></aside>
+<div id="status" role="status" hidden></div><button id="retry" hidden>↻</button>
+<script type="module" src="ui.mjs"></script></body></html>
