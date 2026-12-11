@@ -6,16 +6,22 @@
 
 <p align="center"><a href="README.md" lang="zh-CN">简体中文</a> · <strong>English</strong></p>
 
-<p align="center">An unofficial Windows and macOS desktop lobby for <em>GODDESS OF VICTORY: NIKKE</em></p>
+<p align="center">
+  <a href="https://github.com/sscliu/Doro-Desktop/releases/latest"><img alt="Windows x64" src="https://img.shields.io/badge/Windows-x64-0078D4?style=flat-square"></a>
+  <a href="https://github.com/sscliu/Doro-Desktop/releases/latest"><img alt="macOS · Apple silicon" src="https://img.shields.io/badge/macOS-Apple%20silicon-222222?style=flat-square&amp;logo=apple&amp;logoColor=white"></a>
+  <a href="https://github.com/sscliu/Doro-Desktop/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/sscliu/Doro-Desktop?label=release&amp;style=flat-square"></a>
+</p>
+
+<p align="center">An unofficial cross-platform desktop lobby for <em>GODDESS OF VICTORY: NIKKE</em><br>
+Bring your favorite Nikkes, live wallpapers, and music to your desktop.</p>
 
 <p align="center">
   <a href="#installation">Installation</a> ·
   <a href="docs/使用指南.md">User guide (中文)</a> ·
   <a href="#contributing">Contributing</a> ·
-  <a href="#credits-and-sources">Credits and sources</a>
+  <a href="#credits-and-sources">Credits and sources</a> ·
+  <a href="#copyright">Copyright</a>
 </p>
-
-<p align="center">Bring your favorite lobby to your desktop, soundtrack and all!</p>
 
 ## See it in action
 
@@ -34,12 +40,15 @@
 
 ## Installation
 
-Find **Lite** on [GitHub Releases](https://github.com/sscliu/Doro-Desktop/releases), expand **Assets**, and download one file for your platform. You can start offline with Rapi in her original outfit, the Hangar, and “Good Day Commander”.
+Open the [latest Lite release](https://github.com/sscliu/Doro-Desktop/releases/latest), expand **Assets**, and download one file for your platform. You can start offline with Rapi in her original outfit, the Hangar, and “Good Day Commander”.
 
 | Platform | v1.0.1 file | Size | How to start |
 | --- | --- | ---: | --- |
 | Windows x64 | `Doro-Desktop-1.0.1-Windows-x64-lite.zip` | 217 MiB | Extract the entire ZIP into a new folder and double-click `Start.cmd`. |
 | macOS 13+ · Apple silicon | `Doro-Desktop-1.0.1-macOS-arm64-lite.dmg` | 188 MiB | Open the disk image, drag Doro Desktop to Applications, then launch it. |
+
+> [!IMPORTANT]
+> **Upgrading from v1.0?** The old universal installer and in-app update checker cannot install Lite. Quit v1.0 and follow the steps above. Lite saves lobby layouts separately, so keep your old installation until you’ve tried the new one.
 
 The Mac app is ad-hoc signed and has not been notarized by Apple. macOS may block it. See the [installation and checksum guide (中文)](docs/使用指南.md#安装轻量版).
 
@@ -63,6 +72,8 @@ The [user guide (in Chinese)](docs/使用指南.md) covers controls, save locati
 
 ## Contributing
 
+Doro Desktop is built with **Electron** and **JavaScript**. Electron manages desktop windows, the system tray, and local file access. JavaScript handles lobby interactions, music playback, and asset downloads. Spine renders character animations.
+
 Contributions are welcome, including missing assets, name corrections, and playback bug reports. For a bug report, include the app version, the character or costume, and the steps to reproduce it. When contributing an asset, link its original source so maintainers can verify it and credit its creator.
 
 The [build and contribution guide](CONTRIBUTING.md), [list of missing combat sounds](sources/战斗音效待办.md), and [request for Burst-to-lobby recordings](sources/征集爆裂大厅连续录像.md) are available in Chinese.
@@ -73,6 +84,10 @@ Thanks to PlumButa, NIKKE-DB, NKAS, GameKee, ArtHub, and the players who archive
 
 [Source credits (in Chinese)](sources/引用说明.md) · [Wallpaper sources (in Chinese)](sources/壁纸来源.md) · [Original source links (ZIP)](sources/公开来源索引.zip)
 
-Game characters, artwork, music, voice recordings, and third-party footage belong to their respective rights holders. Check the applicable permissions before redistributing a build that includes third-party assets. Bundled runtimes include their own license files.
+## Copyright
 
-[Spine Runtimes license](app/vendor/SPINE-LICENSE.txt) · [License included with NIKKE-DB](app/vendor/NIKKE-DB-LICENSE.txt)
+Doro Desktop is an unofficial fan project. It is not affiliated with, sponsored by, or endorsed by SHIFT UP or the publishers of *GODDESS OF VICTORY: NIKKE*.
+
+The characters, artwork, models, music, voice recordings, and videos from *GODDESS OF VICTORY: NIKKE* belong to SHIFT UP or their respective rights holders. Third-party footage, code, and other works remain the property of their respective owners. This project grants no additional rights to use or redistribute those materials. Check the applicable terms and obtain permission from the rights holders where required.
+
+[SHIFT UP’s fan content guidelines](https://policy.shiftup.co.kr/ip/en/index.html) · [Spine Runtimes license](app/vendor/SPINE-LICENSE.txt) · [License included with NIKKE-DB](app/vendor/NIKKE-DB-LICENSE.txt)
