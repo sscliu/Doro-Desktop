@@ -8,7 +8,7 @@
 
 <p align="center">
   <a href="https://github.com/sscliu/Doro-Desktop/releases/latest"><img alt="Windows x64" src="https://img.shields.io/badge/Windows-x64-0078D4?style=flat-square"></a>
-  <a href="https://github.com/sscliu/Doro-Desktop/releases/latest"><img alt="macOS · Apple silicon" src="https://img.shields.io/badge/macOS-Apple%20silicon-222222?style=flat-square&amp;logo=apple&amp;logoColor=white"></a>
+  <a href="https://github.com/sscliu/Doro-Desktop/releases/tag/v1.0.1"><img alt="macOS · Apple silicon" src="https://img.shields.io/badge/macOS-Apple%20silicon-222222?style=flat-square&amp;logo=apple&amp;logoColor=white"></a>
   <a href="https://github.com/sscliu/Doro-Desktop/releases/latest"><img alt="最新正式版" src="https://img.shields.io/github/v/release/sscliu/Doro-Desktop?label=release&amp;style=flat-square"></a>
 </p>
 
@@ -40,14 +40,14 @@
 
 ## 安装
 
-打开[最新 Lite 版](https://github.com/sscliu/Doro-Desktop/releases/latest)，展开 **Assets**，下载win/mac 对应版本的启动器。启动器内置SR拉毗、机库背景和《Good Day Commander》。
+按平台选择下表中的版本，展开 **Assets** 下载对应客户端。启动器内置 SR 拉毗、机库背景和《Good Day Commander》。
 
-| 平台 | v1.0.1 文件 | 大小 | 启动方式 |
+| 平台 | Lite 客户端 | 大小 | 启动方式 |
 | --- | --- | ---: | --- |
-| Windows x64 | `Doro-Desktop-1.0.1-Windows-x64-lite.zip` | 217 MiB | 完整解压到新文件夹，双击 `Start.cmd` |
-| macOS 13+ · Apple 芯片 | `Doro-Desktop-1.0.1-macOS-arm64-lite.dmg` | 188 MiB | 打开镜像，将 Doro Desktop 拖入「应用程序」后启动 |
+| Windows x64 | [Doro-Desktop-1.0.2-Windows-x64-lite.zip](https://github.com/sscliu/Doro-Desktop/releases/tag/v1.0.2) | 217 MiB | 完整解压到新文件夹，双击 `Start.cmd` |
+| macOS 13+ · Apple 芯片 | [Doro-Desktop-1.0.1-macOS-arm64-lite.dmg](https://github.com/sscliu/Doro-Desktop/releases/tag/v1.0.1) | 188 MiB | 打开镜像，将 Doro Desktop 拖入「应用程序」后启动 |
 
-Windows x64 轻量版 v1.0.1 已在 Windows 11 上[通过验收](CONTRIBUTING.md#windows-v101)。
+Windows v1.0.2 的 F11 和最大化按钮均保留任务栏。最大化时暂停大厅置顶，桌宠仍然置顶。[查看更新说明](docs/releases/v1.0.2.md)
 
 > [!IMPORTANT]
 > **从 v1.0 升级？** 旧版通用下载器和「检查更新」无法安装 Lite。请先退出旧版，再按上表手动安装。Lite 单独保存大厅方案，建议先保留旧版。

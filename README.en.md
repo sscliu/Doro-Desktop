@@ -8,7 +8,7 @@
 
 <p align="center">
   <a href="https://github.com/sscliu/Doro-Desktop/releases/latest"><img alt="Windows x64" src="https://img.shields.io/badge/Windows-x64-0078D4?style=flat-square"></a>
-  <a href="https://github.com/sscliu/Doro-Desktop/releases/latest"><img alt="macOS · Apple silicon" src="https://img.shields.io/badge/macOS-Apple%20silicon-222222?style=flat-square&amp;logo=apple&amp;logoColor=white"></a>
+  <a href="https://github.com/sscliu/Doro-Desktop/releases/tag/v1.0.1"><img alt="macOS · Apple silicon" src="https://img.shields.io/badge/macOS-Apple%20silicon-222222?style=flat-square&amp;logo=apple&amp;logoColor=white"></a>
   <a href="https://github.com/sscliu/Doro-Desktop/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/sscliu/Doro-Desktop?label=release&amp;style=flat-square"></a>
 </p>
 
@@ -40,14 +40,14 @@ Bring your favorite Nikkes, live wallpapers, and music to your desktop.</p>
 
 ## Installation
 
-Open the [latest Lite release](https://github.com/sscliu/Doro-Desktop/releases/latest), expand **Assets**, and download one file for your platform. You can start offline with Rapi in her original outfit, the Hangar, and “Good Day Commander”.
+Open the release for your platform below, expand **Assets**, and download the matching file. You can start offline with Rapi in her original outfit, the Hangar, and “Good Day Commander”.
 
-| Platform | v1.0.1 file | Size | How to start |
+| Platform | Lite client | Size | How to start |
 | --- | --- | ---: | --- |
-| Windows x64 | `Doro-Desktop-1.0.1-Windows-x64-lite.zip` | 217 MiB | Extract the entire ZIP into a new folder and double-click `Start.cmd`. |
-| macOS 13+ · Apple silicon | `Doro-Desktop-1.0.1-macOS-arm64-lite.dmg` | 188 MiB | Open the disk image, drag Doro Desktop to Applications, then launch it. |
+| Windows x64 | [Doro-Desktop-1.0.2-Windows-x64-lite.zip](https://github.com/sscliu/Doro-Desktop/releases/tag/v1.0.2) | 217 MiB | Extract the entire ZIP into a new folder and double-click `Start.cmd`. |
+| macOS 13+ · Apple silicon | [Doro-Desktop-1.0.1-macOS-arm64-lite.dmg](https://github.com/sscliu/Doro-Desktop/releases/tag/v1.0.1) | 188 MiB | Open the disk image, drag Doro Desktop to Applications, then launch it. |
 
-The v1.0.1 Lite build passed [acceptance testing on Windows 11 x64](CONTRIBUTING.md#windows-v101).
+On Windows v1.0.2, F11 and the maximize button keep the taskbar accessible. Always on top pauses while the lobby is maximized. The desktop pet stays on top.
 
 > [!IMPORTANT]
 > **Upgrading from v1.0?** The old universal installer and in-app update checker cannot install Lite. Quit v1.0 and follow the steps above. Lite saves lobby layouts separately, so keep your old installation until you’ve tried the new one.

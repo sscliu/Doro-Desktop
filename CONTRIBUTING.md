@@ -36,9 +36,9 @@ python3.12 release/restore_starter.py --client ../Doro-Desktop-1.0.1-Windows-x64
 3. **构建两个客户端。** 先核对 `app/package.json` 中的 `version` 和输出文件名。仅改代码时不必重建素材包。如有素材或目录改动，请先按下一节生成新输入，将两条命令的 `--lite` 都换成新的目录。
 
 ```sh
-python3.12 release/build_windows_lite.py --lite ../lite-input --release ../Doro-release --output ../publish/Doro-Desktop-1.0.1-Windows-x64-lite.zip
+python3.12 release/build_windows_lite.py --lite ../lite-input --release ../Doro-release --output ../publish/Doro-Desktop-1.0.2-Windows-x64-lite.zip
 python3.12 release/build_macos.py --lite ../lite-input --arch arm64 --output ../Mac-Lite --dmg
-cp ../Mac-Lite/Doro-Desktop-1.0.1-macOS-arm64-lite/*.dmg ../publish/
+cp ../Mac-Lite/Doro-Desktop-1.0.2-macOS-arm64-lite/*.dmg ../publish/
 ```
 
 ### 没有可恢复的客户端时
@@ -163,7 +163,28 @@ python release/build.py --output ..\Doro-release
 
 ## 制作便携分卷
 
-百度网盘保留 Windows 完整离线版，分享地址只需在[使用指南](docs/使用指南.md#baidu-full)的 `BAIDU_FULL_URL` 标记处填写一次。网盘版独立维护，标明实际内容版本。更新时先用 `release/build.py` 生成完整发行分包，再用 Python 3.11+ 和 7-Zip 执行以下命令，生成可独立解压运行的完整版及逐卷 SHA-256。
+百度网盘保留 Windows 完整离线版，分享地址在[使用指南](docs/使用指南.md#baidu-full)的 `BAIDU_FULL_URL` 标记处维护。保留原始分卷、校验文件和解压说明，另外提供最新累计补丁和对应校验文件。每批使用独立目录，避免同名校验文件互相覆盖。先上传并验证网盘文件，再发布引用它的 GitHub Release。
+
+### 素材不变时发布累计补丁
+
+目前完整版使用 v1.0 分卷，首个匹配的 Lite 索引在 Git 标签 v1.0.1 中。客户端版本写在 `app/package.json` 的 `version`，`assetVersion` 保持 `1.0`。下例生成可直接从 v1.0 升级的 v1.0.2 补丁。
+
+```powershell
+python release/build_full_patch.py --baseline v1.0.1 --output "../Full-Patches/1.0.2/Doro-Desktop-1.0.2-Windows-x64-Full-Patch.zip"
+Get-FileHash "../Full-Patches/1.0.2/*.zip" -Algorithm SHA256
+python tests/test_full_patch.py
+node tests/windows-window.cjs "../Doro Desktop Lite 1.0.1/runtime/electron.exe"
+```
+
+构建器对比原始索引的文件、分包和姿势表，按 `full` 生成目录。补丁包含 `app` 顶层脚本、HTML、CSS、程序版本和完整目录。它不包含 Lite 索引、`app/art`、`media`、`vendor`、运行环境或原生组件。发版前确认这些依赖未变。安装时只接受兼容的旧版完整目录，目录校验目前覆盖基线和目标两种。若中间版本也改过目录，先补充并验证对应目录校验值，再声明支持从中间版本直升。
+
+用原版便携目录的副本验证安装、重复安装、还原、再次安装、离线启动和窗口切换。确认 Lite、错误目录和损坏文件均被拒绝。保留原始包与补丁，更新网盘首页说明，列出适用分卷、目标版本、安装步骤和回退方法。GitHub Lite 仍使用独立 ZIP，不让用户混装。
+
+### 素材或运行环境改变时
+
+新增、替换或删除素材时，先核对完整目录和文件清单。少量变更可以另做带校验和备份的素材增量包，需先验收从旧分卷升级的完整流程。现有程序补丁不分发素材。运行环境、原生依赖、目录结构变动或缺少可靠增量包时，发布新的整套分卷，旧版保留到新包验收完成。不要替换旧版的单个分卷。
+
+准备新整包时先用 `release/build.py` 生成完整发行分包，再用 Python 3.11+ 和 7-Zip 执行以下命令，生成可独立解压运行的完整版及逐卷 SHA-256。
 
 ```powershell
 python release/build_portable.py --release "发行分包" --edition full --output "便携版/完整版"

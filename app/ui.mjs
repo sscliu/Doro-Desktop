@@ -595,9 +595,6 @@ let triggerPointer=null,gesture=null,skipTap=false;
 let combatEpoch=0,combatGain,loopSource;
 let autoVoice=null,autoSequence=0;
 const combatBuffers=new Map(),combatSources=new Set(),reloadTimers=new Set();
-// This recording is already at sustained speed. Play its companion single
-// shot at the trigger's cadence until the interval is about 75 ms.
-const loopEntryRpm=new Map([["/art/weapon/c016_fire_loop.wav",800]]);
 function battleSounds(actor=current()){
   const code=actor.code;
   return {...catalog.combatSounds?.[code.split("_")[0]],...catalog.combatSounds?.[code]};
@@ -688,11 +685,13 @@ const trigger=new RangeTrigger({
     audioContext?.resume().catch(()=>{});stage.aim?.(fireProfile().mode!=="auto");
     if(fireProfile().mode!=="auto" && onTarget)playCombatSound((battleSounds().charge || catalog.chargeSounds?.charge)?.[0],"charge");
   },
-  fire:(_power,rpm)=>{
+  fire:()=>{
     stage.fire?.();
     const sounds=battleSounds();
     const loop=sounds.loop?.[0];
-    if(loop && (!sounds.fire?.length || !loopEntryRpm.has(loop) || rpm>=loopEntryRpm.get(loop)))playCombatSound(loop,"loop");
+    // Fixed-rate recordings cannot follow a machine gun's changing round interval.
+    const followsTrigger=trigger.profile.weapon==="MG" && sounds.fire?.length;
+    if(loop && !followsTrigger)playCombatSound(loop,"loop");
     else if(sounds.fire?.length)playCombatSound(sounds.fire[trigger.rounds%sounds.fire.length],trigger.profile.mode==="release"?"oneShot":"autoShot");
     if(sounds.impact?.length)playCombatSound(sounds.impact[trigger.rounds%sounds.impact.length]);
   },

@@ -14,9 +14,10 @@ app.setPath("userData", path.join(app.getPath("appData"), "NikkeOutpostLobby"));
 app.setName("Doro Desktop");
 const appId="Doro.Desktop.Lobby";
 const mac=process.platform==="darwin";
+const windows=process.platform==="win32";
 const offlineBundle=mac && app.isPackaged;
 const taskbarIcon=path.join(__dirname,mac?"art/doro.png":"doro-transparent.ico");
-if(process.platform==="win32")app.setAppUserModelId(appId);
+if(windows)app.setAppUserModelId(appId);
 app.commandLine.appendSwitch("autoplay-policy", "no-user-gesture-required");
 const media = distribution.state?path.join(app.getPath("userData"),"media-cache"):path.resolve(__dirname, "../media");
 const sources = new Set();
@@ -101,7 +102,7 @@ let win, normal, petBounds, compact = false, lobbyOnTop = false;
 distribution.attach(require("electron"),()=>win);
 let petDrag, tray, tagTimer, lastTag=0;
 function labelAudioSessions(){
-  if(process.platform!=="win32" || tagTimer)return;
+  if(!windows || tagTimer)return;
   tagTimer=setTimeout(()=>{
     tagTimer=null;if(!win || win.isDestroyed())return;
     lastTag=Date.now();
@@ -137,6 +138,16 @@ function onScreen(bounds, minimum) {
   const y=Math.min(area.y+area.height-height,Math.max(area.y,bounds.y));
   return {x,y,width,height};
 }
+function syncAlwaysOnTop() {
+  // Keep the saved lobby preference while a maximized Windows lobby yields to other apps.
+  const pinned=compact || (lobbyOnTop && !(windows && win.isMaximized()));
+  if(win.isAlwaysOnTop()!==pinned)win.setAlwaysOnTop(pinned);
+}
+function toggleMaximize() {
+  if(compact)return;
+  if(win.isMaximized())win.unmaximize();
+  else win.maximize();
+}
 function togglePet(value) {
   if (!win || compact === value) return;
   compact = value;
@@ -152,21 +163,21 @@ function togglePet(value) {
     win.setMinimumSize(320,340);
     win.setBounds(normal);
   }
-  win.setAlwaysOnTop(value || lobbyOnTop);
+  syncAlwaysOnTop();
   win.webContents.send("pet",value);
 }
 ipcMain.handle("get-pet-mode",()=>compact);
 ipcMain.on("lobby-on-top",(event,value)=>{
   if(event.sender!==win?.webContents || typeof value!=="boolean") return;
   lobbyOnTop=value;
-  win.setAlwaysOnTop(compact || lobbyOnTop);
+  syncAlwaysOnTop();
 });
 ipcMain.on("window-action", (event, name) => {
   if (event.sender !== win?.webContents) return;
   if (name === "pet") togglePet(!compact);
   if (name === "minimize") win.minimize();
   if (name === "close") win.close();
-  if (name === "maximize" && !compact) win.isMaximized() ? win.unmaximize() : win.maximize();
+  if (name === "maximize") toggleMaximize();
 });
 if (!app.requestSingleInstanceLock()) app.quit();
 else {
@@ -215,9 +226,20 @@ else {
     win = new BrowserWindow({title:"Doro Desktop",icon:taskbarIcon,width:Math.min(1160,area.width),height:Math.min(740,area.height),minWidth:320,minHeight:340,
       ...onScreen(saved.normal,[320,340]),
       frame:false,transparent:true,backgroundColor:"#00000000",show:false,
-      ...(mac?{hasShadow:false,fullscreenable:false}:{}),
+      ...(mac?{hasShadow:false}:{}),
+      ...(windows || mac?{fullscreenable:false}:{}),
       webPreferences:{preload:path.join(__dirname,"preload.cjs"),contextIsolation:true,sandbox:true,nodeIntegration:false}});
-    if(process.platform==="win32")win.setAppDetails({appId,appIconPath:taskbarIcon,appIconIndex:0,relaunchCommand:`"${process.execPath}" "${__dirname}"`+(distribution.stateFile?' "--doro-state='+distribution.stateFile+'"':""),relaunchDisplayName:"Doro Desktop"});
+    if(windows){
+      win.setAppDetails({appId,appIconPath:taskbarIcon,appIconIndex:0,relaunchCommand:`"${process.execPath}" "${__dirname}"`+(distribution.stateFile?' "--doro-state='+distribution.stateFile+'"':""),relaunchDisplayName:"Doro Desktop"});
+      win.on("maximize",syncAlwaysOnTop);
+      win.on("unmaximize",syncAlwaysOnTop);
+      // Route Electron's default F11 accelerator through the frameless maximize button.
+      win.webContents.on("before-input-event",(event,input)=>{
+        if(input.key!=="F11" || input.alt || input.control || input.shift || input.meta)return;
+        event.preventDefault();
+        if(input.type==="keyDown" && !input.isAutoRepeat)toggleMaximize();
+      });
+    }
     win.webContents.on("media-started-playing",labelAudioSessions);
     tray=new Tray(mac?nativeImage.createFromPath(taskbarIcon).resize({width:18}):taskbarIcon);
     tray.setToolTip("Doro Desktop");
