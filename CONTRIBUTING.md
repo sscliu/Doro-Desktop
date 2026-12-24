@@ -165,24 +165,37 @@ python release/build.py --output ..\Doro-release
 
 百度网盘保留 Windows 完整离线版，分享地址在[使用指南](docs/使用指南.md#baidu-full)的 `BAIDU_FULL_URL` 标记处维护。保留原始分卷、校验文件和解压说明，另外提供最新累计补丁和对应校验文件。每批使用独立目录，避免同名校验文件互相覆盖。先上传并验证网盘文件，再发布引用它的 GitHub Release。
 
-### 素材不变时发布累计补丁
+### 和 Lite 一起生成完整版累计补丁
 
-目前完整版使用 v1.0 分卷，首个匹配的 Lite 索引在 Git 标签 v1.0.1 中。客户端版本写在 `app/package.json` 的 `version`，`assetVersion` 保持 `1.0`。下例生成可直接从 v1.0 升级的 v1.0.2 补丁。
+网盘用户只需保留 **v1.0 原始整包和最新一份累计补丁**。已打过中间补丁的用户也可以直接更新。维护者需要保留 Git 发布标签、上一版 Lite 构建目录和上一份完整版补丁 ZIP。v1.0 分卷对应的首个 Lite 索引是 `v1.0.1`，后续只更新客户端时保持 `app/package.json` 的 `assetVersion` 为 `1.0`。
+
+下面用将来的 **v1.0.3** 举例。先把新增或修改的角色、背景、壁纸、歌曲及配套缩略图等放到原路径 `app/art/` 或 `media/`，更新 `app/catalog.json`，涉及战斗姿势时同步修改 `app/poses.json`。把客户端 `version` 改为 `1.0.3`，确认本地有原版和各中间版本的 Git 标签。沿用「更新素材」的流程，把原来的索引生成命令换成下面这一条。
 
 ```powershell
-python release/build_full_patch.py --baseline v1.0.1 --output "../Full-Patches/1.0.2/Doro-Desktop-1.0.2-Windows-x64-Full-Patch.zip"
-Get-FileHash "../Full-Patches/1.0.2/*.zip" -Algorithm SHA256
+python release/lite.py --previous "../1.0.2/build/lite-input" --tag v1.0.3 --repo sscliu/Doro-Desktop --output "../1.0.3/build/lite-input" --previous-patch "../1.0.2/百度网盘/Doro-Desktop-1.0.2-Windows-x64-Full-Patch.zip" --full-patch "../1.0.3/百度网盘/Doro-Desktop-1.0.3-Windows-x64-Full-Patch.zip"
+```
+
+路径按实际发行目录调整。新 Lite 构建目录包含累计索引、内置文件和本次 GitHub 所需的新增素材分包。仍需按上文打包 Lite 客户端，复制新索引到 `release/index/`，将索引和对应目录一起提交并打标签。网盘 ZIP 放在 Lite 构建目录外，单独上传。
+
+**已有本次 Lite 索引时**，可用下面的命令单独构建或重试网盘补丁。若不传 `--lite`，默认读取仓库里的索引。没有历史素材变动时可省略 `--previous-patch`。
+
+```powershell
+python release/build_full_patch.py --baseline v1.0.1 --lite "../1.0.3/build/lite-input" --previous-patch "../1.0.2/百度网盘/Doro-Desktop-1.0.2-Windows-x64-Full-Patch.zip" --output "../1.0.3/百度网盘/Doro-Desktop-1.0.3-Windows-x64-Full-Patch.zip"
+Get-FileHash "../1.0.3/百度网盘/*.zip" -Algorithm SHA256
 python tests/test_full_patch.py
+python tests/test_full_assets.py
 node tests/windows-window.cjs "../Doro Desktop Lite 1.0.1/runtime/electron.exe"
 ```
 
-构建器对比原始索引的文件、分包和姿势表，按 `full` 生成目录。补丁包含 `app` 顶层脚本、HTML、CSS、程序版本和完整目录。它不包含 Lite 索引、`app/art`、`media`、`vendor`、运行环境或原生组件。发版前确认这些依赖未变。安装时只接受兼容的旧版完整目录，目录校验目前覆盖基线和目标两种。若中间版本也改过目录，先补充并验证对应目录校验值，再声明支持从中间版本直升。
+- **差异计算**。以原始分卷对应的索引为基准，读取当前分支已合并的中间版本标签及上次补丁清单。按路径和 SHA-256 比对，包含新增、改变及从中间版改回的文件。相同内容只存一份。补丁还包含客户端脚本、HTML、CSS、`full` 目录、版本和姿势表。
+- **缺少素材**。构建器只读取本地文件，可重复传入 `--assets` 指向以前的 Lite 构建目录、包含 `app/art` 和 `media` 的素材根目录或本地分包目录。若找不到匹配内容，按报错补齐文件后重跑单独构建命令。缺件、校验失败或索引与目录不一致时不会留下可发布的半成品。
+- **安装与回退**。新补丁沿用 `Update.cmd` 和 `Restore.cmd`。安装时跳过内容相同的素材，遇到未知版本的同名素材会停止。被替换的旧文件保存在各补丁自己的 `backup` 中。还原时会恢复旧文件、移除本次新增文件。下架素材只从目录移除，保留磁盘上的旧文件。多次回退按从新到旧的顺序执行。
 
 用原版便携目录的副本验证安装、重复安装、还原、再次安装、离线启动和窗口切换。确认 Lite、错误目录和损坏文件均被拒绝。保留原始包与补丁，更新网盘首页说明，列出适用分卷、目标版本、安装步骤和回退方法。GitHub Lite 仍使用独立 ZIP，不让用户混装。
 
-### 素材或运行环境改变时
+### 需要重新制作完整分卷时
 
-新增、替换或删除素材时，先核对完整目录和文件清单。少量变更可以另做带校验和备份的素材增量包，需先验收从旧分卷升级的完整流程。现有程序补丁不分发素材。运行环境、原生依赖、目录结构变动或缺少可靠增量包时，发布新的整套分卷，旧版保留到新包验收完成。不要替换旧版的单个分卷。
+补丁不更新 Electron、原生组件、`vendor` 和启动器。这些依赖或安装目录结构发生变化时，发布新的整套分卷。累计补丁过大时也可重新制作整包。旧版保留到新包验收完成，避免替换旧版的单个分卷。
 
 准备新整包时先用 `release/build.py` 生成完整发行分包，再用 Python 3.11+ 和 7-Zip 执行以下命令，生成可独立解压运行的完整版及逐卷 SHA-256。
 

@@ -8,7 +8,8 @@ import zipfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "release"))
-from build_full_patch import ROOT, build, content_bytes, edition_catalog
+from build import ROOT, content_bytes, edition_catalog
+from build_full_patch import build
 
 
 class FullPatchTest(unittest.TestCase):

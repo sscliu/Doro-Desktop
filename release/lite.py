@@ -174,6 +174,16 @@ def prepare_lite(folder):
 
 
 def generate(args):
+    patch_output = getattr(args, "full_patch", None)
+    if getattr(args, "previous_patch", None) and not patch_output:
+        raise ValueError("--previous-patch requires --full-patch")
+    if patch_output:
+        version = json.loads((ROOT / "app/package.json").read_bytes())["version"]
+        if not args.previous or args.tag != "v" + version:
+            raise ValueError("--full-patch requires --previous and a --tag matching app/package.json")
+        if (patch_output.exists() or patch_output.resolve().is_relative_to(ROOT)
+                or patch_output.resolve().is_relative_to(args.output.resolve())):
+            raise ValueError("Choose a new full patch ZIP outside the checkout and Lite output directory.")
     out = args.output.resolve()
     if out.is_relative_to(ROOT) or out.exists():
         raise ValueError("Choose a new directory outside the checkout.")
@@ -206,6 +216,9 @@ def generate(args):
     validate_coverage(index, wanted)
     (out / INDEX).write_bytes(gzip.compress(content_bytes(index), mtime=0))
     print(len(index["files"]), "indexed,", len(seeds), "starter assets,", len(list(out.glob("*.zip"))), "new packs")
+    if patch_output:
+        from build_full_patch import build
+        build(patch_output, lite=out, previous_patch=args.previous_patch)
 
 
 if __name__ == "__main__":
@@ -214,6 +227,8 @@ if __name__ == "__main__":
     mode.add_argument("--release", type=Path, help="existing full release folder, including its manifest")
     mode.add_argument("--previous", type=Path, help="previous index and starter folder")
     parser.add_argument("--tag", help="new immutable tag for changed files")
+    parser.add_argument("--full-patch", type=Path, help="Also build a cumulative portable ZIP for the v1.0 volumes")
+    parser.add_argument("--previous-patch", type=Path, help="Reuse earlier assets from the last portable patch")
     parser.add_argument("--repo", default=repository())
     parser.add_argument("--output", required=True, type=Path)
     generate(parser.parse_args())
